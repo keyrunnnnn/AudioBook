@@ -1,0 +1,16 @@
+{
+  "_note": "SCHEMA SAMPLE ONLY — placeholder sentences showing segment + word format. Never ship as book content.",
+  "segments": [
+    { "start": 0.0, "end": 2.0, "kind": "chapter", "text": "[Sample chapter heading]" },
+    {
+      "start": 2.0, "end": 6.2,
+      "text": "[Sample sentence with word timestamps.]",
+      "words": [
+        { "start": 2.0, "end": 2.6, "text": "[Sample" },
+        { "start": 2.6, "end": 3.4, "text": "sentence" },
+        { "start": 3.4, "end": 4.6, "text": "with" },
+        { "start": 4.6, "end": 6.2, "text": "timestamps.]" }
+      ]
+    }
+  ]
+}

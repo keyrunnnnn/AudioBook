@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+.dev.vars
+.wrangler/
+firebase-functions/lib/
+firebase-functions/.env.*
+!firebase-functions/.env.example
+data/
+*.mp3
+*.epub
+*.pdf
+# LAN mode book file — personal audiobook, NEVER commit or zip it
+public/book.mp3
+public/*.mp3
+public/*.m4a
+.firebase/
+
+private/

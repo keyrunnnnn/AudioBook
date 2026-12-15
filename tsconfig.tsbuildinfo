@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/syncreading.tsx","./src/lib/auth.ts","./src/lib/chapters.ts","./src/lib/config.ts","./src/lib/errors.ts","./src/lib/format.ts","./src/lib/lib.test.ts","./src/lib/sleeptimer.ts","./src/lib/storage.ts","./src/lib/transcript.ts","./vite.config.ts"],"version":"5.9.3"}

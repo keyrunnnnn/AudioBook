@@ -1,0 +1,64 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:vercel",
+  "framework": "vite",
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ],
+      "source": "/sw.js"
+    },
+    {
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ],
+      "source": "/manifest.webmanifest"
+    },
+    {
+      "source": "/api/stream",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/api/login",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "destination": "/index.html",
+      "source": "/((?!api/).*)"
+    }
+  ],
+  "functions": {
+    "api/stream.ts": {
+      "maxDuration": 60
+    },
+    "api/transcript.ts": {
+      "maxDuration": 30
+    },
+    "api/chapters.ts": {
+      "maxDuration": 30
+    },
+    "api/login.ts": {
+      "maxDuration": 10
+    }
+  }
+}

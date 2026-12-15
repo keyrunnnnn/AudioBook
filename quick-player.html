@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Belonging — Audiobook Player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:linear-gradient(160deg,#101613,#1a2420 60%,#0d100e);color:#f3ead8;min-height:100vh;padding:24px 18px 40px}
+.wrap{max-width:520px;margin:0 auto}h1{font-size:28px;margin:18px 0 4px}.sub{color:#c9b98a;margin-bottom:22px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(201,185,138,.35);border-radius:18px;padding:18px;margin-bottom:16px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #556;background:#0d100e;color:#f3ead8;font-size:15px}
+button{background:#c9a959;color:#141414;border:0;border-radius:999px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.08);color:#f3ead8;border:1px solid rgba(201,185,138,.4)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:12px 0}
+#play{width:84px;height:84px;border-radius:50%;font-size:30px}
+input[type=range]{padding:0;accent-color:#c9a959}
+.time{display:flex;justify-content:space-between;color:#c9b98a;font-size:14px}
+#msg{color:#e8c87a;min-height:22px;text-align:center}
+select{background:#0d100e;color:#f3ead8;border:1px solid #556;border-radius:10px;padding:10px}
+.small{font-size:13px;color:#b9ac8d;line-height:1.5}
+</style></head><body><div class="wrap">
+<h1>Belonging</h1><div class="sub">A Journey of Love · Personal Audiobook Player</div>
+<div class="card">
+<div class="small" style="margin-bottom:10px">Google Drive file link paste karo (MP3 wala), phir <b>Load</b> dabao. File download nahi hogi, seedha stream hogi.</div>
+<input id="link" placeholder="Drive link yahan paste karo">
+<div class="row"><button id="load">Load karo</button></div>
+<div id="msg"></div>
+</div>
+<div class="card">
+<input type="range" id="seek" min="0" max="1000" value="0">
+<div class="time"><span id="cur">0:00:00</span><span id="rem">-0:00:00</span><span id="tot">0:00:00</span></div>
+<div class="row">
+<button class="ghost" data-skip="-30">-30s</button><button class="ghost" data-skip="-10">-10s</button>
+<button id="play">▶</button>
+<button class="ghost" data-skip="10">+10s</button><button class="ghost" data-skip="30">+30s</button>
+</div>
+<div class="row">
+<label>Speed <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label>
+<label>Sleep <select id="sleep"><option value="0">Off</option><option>15</option><option>30</option><option>45</option><option>60</option></select> min</label>
+</div>
+<div class="small" id="resume"></div>
+</div>
+<div class="small">Position apne aap save hoti hai — page band karke dobara kholo, wahi se resume hoga. Agar play na ho toh link check karo: file link-accessible honi chahiye.</div>
+</div>
+<audio id="a" preload="metadata"></audio>
+<script>
+const $=id=>document.getElementById(id),a=$('a'),msg=$('msg');
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function fileId(v){v=v.trim();let m=v.match(/\/d\/([A-Za-z0-9_-]{10,})/)||v.match(/[?&]id=([A-Za-z0-9_-]{10,})/);if(m)return m[1];if(/^[A-Za-z0-9_-]{20,}$/.test(v))return v;return null}
+async function load(){
+ const id=fileId($('link').value);if(!id){msg.textContent='Link samajh nahi aaya — Drive file ka poora link paste karo.';return}
+ localStorage.setItem('ab_link',$('link').value);
+ const url='https://drive.usercontent.google.com/download?id='+id+'&export=download&confirm=t';
+ msg.textContent='Check kar raha hu…';
+ try{const r=await fetch(url,{headers:{Range:'bytes=0-1'}});const ct=r.headers.get('content-type')||'';
+  if(!(r.status===206||r.status===200)||ct.includes('text/html')){msg.textContent='Ye link stream nahi ho raha (status '+r.status+'). File link-accessible hai ya nahi check karo.';return}
+ }catch(e){msg.textContent='Network check fail — phir bhi play try kar raha hu…'}
+ a.src=url;a.load();msg.textContent='Load ho gaya — Play dabao ▶';
+}
+$('load').onclick=load;
+$('play').onclick=()=>{if(!a.src){msg.textContent='Pehle Drive link paste karke Load karo.';return}a.paused?a.play():a.pause()};
+a.onplay=()=>{$('play').textContent='⏸';if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Belonging — A Journey of Love',artist:'Audiobook'});navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());navigator.mediaSession.setActionHandler('seekbackward',()=>a.currentTime-=10);navigator.mediaSession.setActionHandler('seekforward',()=>a.currentTime+=10)}};
+a.onpause=()=>{$('play').textContent='▶';save()};
+document.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>a.currentTime=Math.max(0,a.currentTime+ +b.dataset.skip));
+$('speed').onchange=e=>{a.playbackRate=+e.target.value;localStorage.setItem('ab_speed',e.target.value)};
+let sleepT=null;$('sleep').onchange=e=>{clearTimeout(sleepT);const m=+e.target.value;if(m){sleepT=setTimeout(()=>{a.pause();msg.textContent='Sleep timer khatm — pause kar diya.'},m*60000);msg.textContent='Sleep timer: '+m+' min'}};
+let seeking=false;$('seek').oninput=e=>{seeking=true;if(a.duration)$('cur').textContent=fmt(a.duration*e.target.value/1000)};
+$('seek').onchange=e=>{if(a.duration)a.currentTime=a.duration*e.target.value/1000;seeking=false};
+function save(){if(a.currentTime>5)localStorage.setItem('ab_pos',a.currentTime)}
+setInterval(()=>{if(!a.paused)save()},5000);addEventListener('pagehide',save);
+a.ontimeupdate=()=>{if(!seeking&&a.duration)$('seek').value=a.currentTime/a.duration*1000;$('cur').textContent=fmt(a.currentTime);$('rem').textContent='-'+fmt(a.duration-a.currentTime)};
+a.onloadedmetadata=()=>{$('tot').textContent=fmt(a.duration);const p=+localStorage.getItem('ab_pos')||0;if(p>10&&p<a.duration-10){a.currentTime=p;$('resume').textContent='Continue Listening: '+fmt(p)+' se resume kiya'}const s=localStorage.getItem('ab_speed');if(s){$('speed').value=s;a.playbackRate=+s}};
+a.onerror=()=>{msg.textContent='Play nahi ho raha — link dobara check karo, ya Drive app se try karo.'};
+const saved=localStorage.getItem('ab_link');if(saved){$('link').value=saved;msg.textContent='Pichhla link yaad hai — Load dabao.'}
+</script></body></html>

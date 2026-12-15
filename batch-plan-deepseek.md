@@ -1,0 +1,8 @@
+- Use 15-min chunks, 30-s overlap, ~79 chunks for remaining 19h; extract 16 kHz mono WAV per chunk.
+- Process in kernels of 8–12 chunks to fit session limits; write outputs immediately.
+- Per chunk: `words.json` (WhisperX word timestamps), `sentences.json` (EPUB matches + confidence), `meta.json` (chunk start/end, model, QC), `log.txt`.
+- `manifest.csv`: chunk_id, status, paths, audio hash, retry count; atomic writes; save to Kaggle Dataset/output after each chunk.
+- Resume: scan manifest, run pending/failed only; skip chunks with valid outputs and hash match.
+- Merge: sort by chunk_id; `global_ts = local_ts + chunk_start`; dedupe overlap by matched EPUB sentence ID, keep higher alignment confidence; enforce monotonic timestamps.
+- QC: duration/speech ratio, word count, sentence-match rate, mean/low-confidence alignment %, monotonicity, duplicates, empty/short output; flag/retry failures.
+- Estimate: 3–6 GPU hours for 19h with WhisperX large-v3 int8 on T4/P100; budget 8h with retries. Medium.en ~2–4h.

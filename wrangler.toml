@@ -1,0 +1,23 @@
+# Cloudflare Pages config — primary deploy route (self-deploy, see README).
+# Deploy:  npm run build && npx wrangler pages deploy
+# The project name becomes your https://<name>.pages.dev URL. Change it to
+# something personal/unguessable-ish before first deploy if you like.
+name = "personal-audiobook"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "dist"
+# No nodejs_compat: the Pages Function uses only Web APIs (fetch, WebCrypto).
+
+# Non-secret backend vars. Fill these in (values are NOT secrets, but the
+# file ID/email are personal — this file is yours, don't publish it with
+# real values if you mind). NOTE: on `wrangler pages deploy`, [vars] here
+# overwrite dashboard vars. If you deploy via the dashboard/Git instead,
+# set the same vars in Pages project settings.
+[vars]
+GOOGLE_CLIENT_ID = ""              # same value as VITE_GOOGLE_CLIENT_ID
+ALLOWED_EMAILS = ""                # comma-separated, just your email
+GOOGLE_DRIVE_AUDIO_FILE_ID = ""    # Drive MP3 file ID (file stays private)
+
+# SECRETS — never put these in this file. Set them once:
+#   npx wrangler pages secret put GOOGLE_CLIENT_SECRET
+#   npx wrangler pages secret put GOOGLE_REFRESH_TOKEN
+#   npx wrangler pages secret put STREAM_COOKIE_SECRET

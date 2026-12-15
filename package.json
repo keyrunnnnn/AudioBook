@@ -1,0 +1,35 @@
+{
+  "dependencies": {
+    "firebase": "^11.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  },
+  "name": "personal-audiobook-pwa",
+  "private": true,
+  "scripts": {
+    "build": "tsc -b && tsc -p tsconfig.pages.json && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit",
+    "dev:host": "vite --host",
+    "typecheck:pages": "tsc -p tsconfig.pages.json",
+    "pages:dev": "npm run build && npx wrangler pages dev",
+    "deploy:cf": "npm run build && npx wrangler pages deploy",
+    "build:vercel": "tsc -b && tsc -p tsconfig.api.json && vite build",
+    "typecheck:api": "tsc -p tsconfig.api.json"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

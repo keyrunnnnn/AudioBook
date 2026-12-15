@@ -1,0 +1,8 @@
+# Local Pages Function secrets for `npx wrangler pages dev`.
+# Copy to .dev.vars (gitignored) and fill in. Never commit real values.
+GOOGLE_CLIENT_ID=
+ALLOWED_EMAILS=
+GOOGLE_DRIVE_AUDIO_FILE_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REFRESH_TOKEN=
+STREAM_COOKIE_SECRET=
