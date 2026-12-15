@@ -15,6 +15,9 @@ import { isAuthed, jsonError, r2Config, r2PresignedUrl } from './_r2.js';
 export async function GET(req: Request): Promise<Response> {
   const cfg = r2Config();
   if (!cfg) return jsonError(503, 'R2 is not configured yet (see SETUP-VERCEL-R2.md).');
+  if (process.env.VERCEL_ENV === 'production' && !cfg.appPassword) {
+    return jsonError(503, 'APP_PASSWORD must be configured in production.');
+  }
   if (!isAuthed(req, cfg.appPassword, cfg.cookieSecret)) {
     return jsonError(401, 'Password required. Open Settings in the player and enter the app password.');
   }

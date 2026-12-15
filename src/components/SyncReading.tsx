@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   activeSegmentIndex,
   activeWordIndex,
@@ -33,6 +33,9 @@ export default function SyncReading({
   const windowCenter = autoScroll ? safeActive : frozenActiveRef.current;
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
+  const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const sizeClass =
+    fontSize === 'sm' ? 'text-[1.15rem]' : fontSize === 'lg' ? 'text-[1.65rem]' : 'text-[1.4rem]';
 
   useEffect(() => {
     const container = containerRef.current;
@@ -82,6 +85,16 @@ export default function SyncReading({
 
   return (
     <div ref={containerRef} className="sync-scroll relative h-full overflow-y-auto px-6 py-[18dvh]">
+      <div className="sticky top-0 z-10 flex justify-end pb-2">
+        <button
+          type="button"
+          onClick={() => setFontSize((s) => (s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm'))}
+          className="glass-btn rounded-full px-3 py-1 font-mono text-xs text-white/80"
+          title="Change reading font size"
+        >
+          Aa · {fontSize.toUpperCase()}
+        </button>
+      </div>
       <div className="mx-auto max-w-xl space-y-5">
         {visible.map((segment, i) => {
           const index = from + i;
@@ -109,7 +122,7 @@ export default function SyncReading({
               ref={isActive ? activeRef : undefined}
               onClick={() => onSeek(segment.start)}
               style={{ opacity }}
-              className={`block w-full rounded-2xl px-4 py-3 text-center font-serif text-[1.4rem] font-medium leading-snug transition-all duration-500 ${
+              className={`block w-full rounded-2xl px-4 py-3 text-center font-serif ${sizeClass} font-medium leading-snug transition-all duration-500 ${
                 isActive
                   ? 'border border-[#9b72f2]/50 bg-white/[0.08] text-[#f1f0f7] shadow-[0_0_32px_rgba(155,114,242,0.25)] backdrop-blur-md'
                   : 'text-[#f1f0f7]'
