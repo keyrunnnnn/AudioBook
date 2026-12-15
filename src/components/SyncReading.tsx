@@ -102,8 +102,8 @@ export default function SyncReading({
       <div className="mx-auto max-w-xl space-y-5">
         {visible.map((segment, i) => {
           const index = from + i;
-          const isActive = index === active;
-          const distance = Math.abs(index - active);
+          const isActive = index === safeActive;
+          const distance = Math.abs(index - safeActive);
           const opacity = isActive ? 1 : Math.max(0.18, 0.65 - distance * 0.12);
           const activeWord = isActive ? activeWordIndex(segment, currentTime) : -1;
 
