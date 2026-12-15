@@ -37,25 +37,34 @@ export default function SyncReading({
   const windowCenter = autoScroll ? safeActive : frozenActiveRef.current;
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
-  const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
-  const [bookmarks, setBookmarks] = useState<number[]>(() => {
+  const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>(() => {
     try {
-      const raw = localStorage.getItem('ab_bookmarks');
-      return raw ? (JSON.parse(raw) as number[]) : [];
+      const saved = localStorage.getItem('ab_font_size');
+      return saved === 'sm' || saved === 'lg' ? saved : 'md';
+    } catch {
+      return 'md';
+    }
+  });
+  const [showBookmarks, setShowBookmarks] = useState(false);
+  const [bookmarks, setBookmarks] = useState<{ start: number; text: string }[]>(() => {
+    try {
+      const raw = localStorage.getItem('ab_bookmarks_v2');
+      return raw ? (JSON.parse(raw) as { start: number; text: string }[]) : [];
     } catch {
       return [];
     }
   });
-  const toggleBookmark = (start: number) => {
-    setBookmarks((prev) => {
-      const next = prev.includes(start) ? prev.filter((t) => t !== start) : [...prev, start];
-      try {
-        localStorage.setItem('ab_bookmarks', JSON.stringify(next));
-      } catch {
-        // ignore storage quota errors
-      }
-      return next;
-    });
+  const toggleBookmark = (start: number, text: string) => {
+    const exists = bookmarks.some((b) => b.start === start);
+    const next = exists
+      ? bookmarks.filter((b) => b.start !== start)
+      : [...bookmarks, { start, text: text.slice(0, 120) }].sort((a, b) => a.start - b.start);
+    setBookmarks(next);
+    try {
+      localStorage.setItem('ab_bookmarks_v2', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
   };
   const sizeClass =
     fontSize === 'sm' ? 'text-[1.15rem]' : fontSize === 'lg' ? 'text-[1.65rem]' : 'text-[1.4rem]';
@@ -108,16 +117,66 @@ export default function SyncReading({
 
   return (
     <div ref={containerRef} className="sync-scroll relative h-full overflow-y-auto px-6 py-[18dvh]">
-      <div className="sticky top-0 z-10 flex justify-end pb-2">
+      <div className="sticky top-0 z-10 flex items-center justify-end gap-2 pb-2">
         <button
           type="button"
-          onClick={() => setFontSize((s) => (s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm'))}
+          onClick={() => setShowBookmarks((v) => !v)}
+          className="glass-btn rounded-full px-3 py-1 font-mono text-xs text-white/80"
+          title="Saved bookmarks"
+        >
+          🔖 {bookmarks.length}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            setFontSize((s) => {
+              const next = s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm';
+              try {
+                localStorage.setItem('ab_font_size', next);
+              } catch {
+                // ignore
+              }
+              return next;
+            })
+          }
           className="glass-btn rounded-full px-3 py-1 font-mono text-xs text-white/80"
           title="Change reading font size"
         >
           Aa · {fontSize.toUpperCase()}
         </button>
       </div>
+      {showBookmarks && (
+        <div className="mx-auto mb-4 max-w-xl rounded-2xl border border-white/10 bg-panel/95 p-3 backdrop-blur-md">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-white/60">
+            <span>Saved Bookmarks</span>
+            <button type="button" onClick={() => setShowBookmarks(false)} className="text-white/50">
+              ✕
+            </button>
+          </div>
+          {bookmarks.length === 0 ? (
+            <p className="text-xs text-white/40">No bookmarks yet. Tap 📑 on any active line.</p>
+          ) : (
+            <div className="max-h-44 space-y-1.5 overflow-y-auto">
+              {bookmarks.map((bm) => (
+                <button
+                  key={bm.start}
+                  type="button"
+                  onClick={() => {
+                    onSeek(bm.start);
+                    setShowBookmarks(false);
+                  }}
+                  className="flex w-full items-start justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-left text-xs text-white/85 hover:bg-white/10"
+                >
+                  <span className="line-clamp-2">{bm.text}</span>
+                  <span className="shrink-0 font-mono text-accent">
+                    {Math.floor(bm.start / 60)}:{String(Math.floor(bm.start % 60)).padStart(2, '0')}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <div className="mx-auto max-w-xl space-y-5">
         {visible.map((segment, i) => {
           const index = from + i;
@@ -179,18 +238,18 @@ export default function SyncReading({
                   tabIndex={0}
                   onClick={(e) => {
                     e.stopPropagation();
-                    toggleBookmark(segment.start);
+                    toggleBookmark(segment.start, segment.text);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.stopPropagation();
-                      toggleBookmark(segment.start);
+                      toggleBookmark(segment.start, segment.text);
                     }
                   }}
                   className="ml-2 inline-block align-middle text-sm opacity-75 hover:opacity-100"
-                  title={bookmarks.includes(segment.start) ? 'Remove bookmark' : 'Bookmark this line'}
+                  title={bookmarks.some((b) => b.start === segment.start) ? 'Remove bookmark' : 'Bookmark this line'}
                 >
-                  {bookmarks.includes(segment.start) ? '🔖' : '📑'}
+                  {bookmarks.some((b) => b.start === segment.start) ? '🔖' : '📑'}
                 </span>
               )}
             </button>
