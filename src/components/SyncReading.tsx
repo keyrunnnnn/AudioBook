@@ -27,12 +27,17 @@ export default function SyncReading({
   onSeek,
 }: Props) {
   const active = activeSegmentIndex(segments, currentTime);
+  const safeActive = Math.max(0, active);
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!autoScroll || !activeRef.current) return;
-    activeRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const container = containerRef.current;
+    const el = activeRef.current;
+    if (!autoScroll || !container || !el) return;
+    const targetTop = el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: reduced ? 'auto' : 'smooth' });
   }, [active, autoScroll]);
 
   if (unavailableMessage) {
@@ -68,12 +73,12 @@ export default function SyncReading({
     );
   }
 
-  const from = Math.max(0, active - WINDOW);
-  const to = Math.min(segments.length, active + WINDOW + 1);
+  const from = Math.max(0, safeActive - WINDOW);
+  const to = Math.min(segments.length, safeActive + WINDOW + 1);
   const visible = segments.slice(from, to);
 
   return (
-    <div ref={containerRef} className="sync-scroll h-full overflow-y-auto px-6 py-[18vh]">
+    <div ref={containerRef} className="sync-scroll relative h-full overflow-y-auto px-6 py-[18dvh]">
       <div className="mx-auto max-w-xl space-y-5">
         {visible.map((segment, i) => {
           const index = from + i;

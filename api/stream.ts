@@ -40,13 +40,15 @@ export async function GET(req: Request): Promise<Response> {
   // Cap every proxied response (see capRangeHeader): an open-ended browser
   // Range must never pull the whole book through this function.
   const range = capRangeHeader(req.headers.get('range'));
+  const fetchHeaders: Record<string, string> = {};
+  if (range) fetchHeaders.Range = range;
   let upstream: Response;
   try {
-    upstream = await fetch(signedUrl, { headers: { Range: range } });
+    upstream = await fetch(signedUrl, { headers: fetchHeaders, signal: req.signal });
   } catch {
     return jsonError(502, 'Could not reach R2 storage. Check the bucket/object key and try again.');
   }
-  if (!upstream.ok && upstream.status !== 206) {
+  if (!upstream.ok || !upstream.body) {
     return jsonError(
       upstream.status === 404 ? 404 : 502,
       upstream.status === 404
@@ -59,9 +61,15 @@ export async function GET(req: Request): Promise<Response> {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
   }
-  headers.set('Content-Type', 'audio/mpeg');
+  headers.set('Content-Type', upstream.headers.get('content-type') || 'audio/mpeg');
   headers.set('Content-Disposition', 'inline');
   headers.set('Cache-Control', 'private, no-store');
   if (!headers.has('accept-ranges')) headers.set('Accept-Ranges', 'bytes');
   return new Response(upstream.body, { status: upstream.status, headers });
+}
+
+export async function HEAD(req: Request): Promise<Response> {
+  const res = await GET(req);
+  if (res.status === 307 || !res.ok) return res;
+  return new Response(null, { status: res.status, headers: res.headers });
 }
