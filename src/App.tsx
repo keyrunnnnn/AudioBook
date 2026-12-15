@@ -421,6 +421,25 @@ export default function App() {
   const progress = duration > 0 ? (displayTime / duration) * 100 : 0;
   const sleepLabel = sleepTimerLabel(sleep, currentTime);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        void togglePlay();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        seekTo((audioRef.current?.currentTime ?? 0) - 10);
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        seekTo((audioRef.current?.currentTime ?? 0) + 10);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [togglePlay, seekTo]);
+
   return (
     <div className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-ink text-white">
       <audio

@@ -38,6 +38,25 @@ export default function SyncReading({
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [bookmarks, setBookmarks] = useState<number[]>(() => {
+    try {
+      const raw = localStorage.getItem('ab_bookmarks');
+      return raw ? (JSON.parse(raw) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggleBookmark = (start: number) => {
+    setBookmarks((prev) => {
+      const next = prev.includes(start) ? prev.filter((t) => t !== start) : [...prev, start];
+      try {
+        localStorage.setItem('ab_bookmarks', JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  };
   const sizeClass =
     fontSize === 'sm' ? 'text-[1.15rem]' : fontSize === 'lg' ? 'text-[1.65rem]' : 'text-[1.4rem]';
 
@@ -136,6 +155,12 @@ export default function SyncReading({
                 ? segment.words.map((word, wi) => (
                     <span
                       key={wi}
+                      onClick={(e) => {
+                        if (typeof word.start === 'number') {
+                          e.stopPropagation();
+                          onSeek(word.start);
+                        }
+                      }}
                       className={
                         wi === activeWord
                           ? 'rounded bg-[#9b72f2]/35 text-white'
@@ -148,6 +173,26 @@ export default function SyncReading({
                     </span>
                   ))
                 : segment.text}
+              {isActive && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleBookmark(segment.start);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                      toggleBookmark(segment.start);
+                    }
+                  }}
+                  className="ml-2 inline-block align-middle text-sm opacity-75 hover:opacity-100"
+                  title={bookmarks.includes(segment.start) ? 'Remove bookmark' : 'Bookmark this line'}
+                >
+                  {bookmarks.includes(segment.start) ? '🔖' : '📑'}
+                </span>
+              )}
             </button>
           );
         })}
