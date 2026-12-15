@@ -4,8 +4,8 @@
 
 html,
 body {
-  background: radial-gradient(circle at 50% 0%, #16201a 0%, #0e1210 55%, #090c0a 100%);
-  color: #f3efe4;
+  background: radial-gradient(circle at 50% 0%, #1c1633 0%, #0c0c16 55%, #07070d 100%);
+  color: #f1f0f7;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
@@ -26,7 +26,7 @@ input[type='range']::-webkit-slider-thumb {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #c9a35c;
+  background: #9b72f2;
   cursor: pointer;
 }
 input[type='range']::-moz-range-thumb {
@@ -34,7 +34,7 @@ input[type='range']::-moz-range-thumb {
   height: 20px;
   border: none;
   border-radius: 9999px;
-  background: #c9a35c;
+  background: #9b72f2;
   cursor: pointer;
 }
 
@@ -60,7 +60,7 @@ input[type='range']::-moz-range-thumb {
 }
 .glass-btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(201, 163, 92, 0.35);
+  border-color: rgba(155, 114, 242, 0.45);
 }
 .glass-btn:active:not(:disabled) {
   transform: scale(0.95);

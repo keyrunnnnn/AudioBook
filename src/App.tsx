@@ -531,7 +531,7 @@ export default function App() {
                 Install this app on your home screen
               </button>
             )}
-            <div className="mx-auto mt-2 flex aspect-square w-full max-w-[165px] shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#2c3a30] via-[#1a241e] to-[#0e1210] ring-1 ring-[#c9a35c]/40 shadow-2xl">
+            <div className="mx-auto mt-2 flex aspect-square w-full max-w-[165px] shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-[#231d3d] via-[#151526] to-[#0c0c16] ring-1 ring-[#9b72f2]/45 shadow-[0_0_32px_rgba(155,114,242,0.18)]">
               <span className="font-serif px-4 text-center text-xl font-semibold leading-tight text-[#f3efe4] drop-shadow">
                 {config.title}
               </span>
@@ -575,7 +575,7 @@ export default function App() {
                 className="w-full"
                 aria-label="Seek"
                 style={{
-                  background: `linear-gradient(to right, #c9a35c ${progress}%, #2a2a36 ${progress}%)`,
+                  background: `linear-gradient(to right, #9b72f2 ${progress}%, #232336 ${progress}%)`,
                 }}
               />
               <div className="mt-1 flex justify-between text-xs tabular-nums text-white/60">
@@ -605,7 +605,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => void togglePlay()}
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-black shadow-[0_0_28px_rgba(201,163,92,0.35)] transition active:scale-95"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-black shadow-[0_0_28px_rgba(155,114,242,0.4)] transition active:scale-95"
                 aria-label={playing ? 'Pause' : 'Play'}
               >
                 {playing ? '⏸' : '▶'}

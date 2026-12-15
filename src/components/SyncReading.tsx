@@ -94,7 +94,7 @@ export default function SyncReading({
                 ref={isActive ? activeRef : undefined}
                 onClick={() => onSeek(segment.start)}
                 style={{ opacity }}
-                className="block w-full pt-4 text-center text-xs font-bold uppercase tracking-[0.22em] text-[#c9a35c] transition-opacity duration-500"
+                className="block w-full pt-4 text-center text-xs font-bold uppercase tracking-[0.22em] text-[#9b72f2] transition-opacity duration-500"
               >
                 {segment.text}
               </button>
@@ -108,8 +108,8 @@ export default function SyncReading({
               style={{ opacity }}
               className={`block w-full rounded-2xl px-4 py-3 text-center font-serif text-[1.4rem] font-medium leading-snug transition-all duration-500 ${
                 isActive
-                  ? 'border border-[#c9a35c]/45 bg-white/[0.08] text-[#f7f2e3] shadow-[0_0_32px_rgba(201,163,92,0.2)] backdrop-blur-md'
-                  : 'text-[#f3efe4]'
+                  ? 'border border-[#9b72f2]/50 bg-white/[0.08] text-[#f1f0f7] shadow-[0_0_32px_rgba(155,114,242,0.25)] backdrop-blur-md'
+                  : 'text-[#f1f0f7]'
               }`}
             >
               {segment.words && segment.words.length > 0
@@ -118,7 +118,7 @@ export default function SyncReading({
                       key={wi}
                       className={
                         wi === activeWord
-                          ? 'rounded bg-[#c9a35c]/35 text-white'
+                          ? 'rounded bg-[#9b72f2]/35 text-white'
                           : wi < activeWord
                             ? 'text-[#f7f2e3]'
                             : undefined
