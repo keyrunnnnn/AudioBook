@@ -515,7 +515,7 @@ export default function App() {
                     );
                   }
                 }}
-                className="mt-3 w-full rounded-2xl bg-accent px-4 py-3 text-left text-sm font-bold text-black"
+                className="mt-3 w-full rounded-2xl bg-accent px-4 py-3 text-left text-sm font-bold text-white shadow-[0_0_24px_rgba(155,114,242,0.3)]"
               >
                 ▶ Continue Listening · {formatTime(continueAt)}
                 <span className="block text-xs font-semibold opacity-70">
@@ -605,7 +605,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => void togglePlay()}
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-black shadow-[0_0_28px_rgba(155,114,242,0.4)] transition active:scale-95"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-white shadow-[0_0_28px_rgba(155,114,242,0.4)] transition active:scale-95"
                 aria-label={playing ? 'Pause' : 'Play'}
               >
                 {playing ? '⏸' : '▶'}
@@ -746,7 +746,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => void togglePlay()}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-base text-black shadow-md transition active:scale-95"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-base text-white shadow-md transition active:scale-95"
                 aria-label={playing ? 'Pause' : 'Play'}
               >
                 {playing ? '⏸' : '▶'}
@@ -806,7 +806,7 @@ export default function App() {
                       />
                       <button
                         onClick={() => void submitAppPassword()}
-                        className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black"
+                        className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-white"
                       >
                         Unlock
                       </button>
@@ -892,7 +892,7 @@ export default function App() {
                     onClick={() => setSleepMinutes(m)}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                       sleep.kind === 'minutes' && sleep.minutes === m
-                        ? 'bg-accent text-black'
+                        ? 'bg-accent text-white'
                         : 'bg-white/10 text-white/70'
                     }`}
                   >
@@ -902,7 +902,7 @@ export default function App() {
                 <button
                   onClick={setSleepChapterEnd}
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                    sleep.kind === 'chapterEnd' ? 'bg-accent text-black' : 'bg-white/10 text-white/70'
+                    sleep.kind === 'chapterEnd' ? 'bg-accent text-white' : 'bg-white/10 text-white/70'
                   }`}
                 >
                   End of chapter
@@ -929,7 +929,7 @@ export default function App() {
                     key={s}
                     onClick={() => updateSettings({ speed: s })}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                      settings.speed === s ? 'bg-accent text-black' : 'bg-white/10 text-white/70'
+                      settings.speed === s ? 'bg-accent text-white' : 'bg-white/10 text-white/70'
                     }`}
                   >
                     {s}×
@@ -963,7 +963,7 @@ export default function App() {
             {installPrompt && (
               <button
                 onClick={() => void installPrompt.prompt()}
-                className="w-full rounded-xl bg-accent px-4 py-3 text-sm font-bold text-black"
+                className="w-full rounded-xl bg-accent px-4 py-3 text-sm font-bold text-white"
               >
                 Install app on this phone
               </button>
