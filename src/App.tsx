@@ -629,25 +629,25 @@ export default function App() {
             </div>
             <div className="mt-3 flex items-center justify-center gap-2">
               <button
-                className="glass-btn min-h-10 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
+                className="glass-btn min-h-11 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
                 onClick={() => seekTo(currentTime - 30)}
               >
                 −30s
               </button>
               <button
-                className="glass-btn min-h-10 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
+                className="glass-btn min-h-11 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
                 onClick={() => seekTo(currentTime - 5)}
               >
                 −5s
               </button>
               <button
-                className="glass-btn min-h-10 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
+                className="glass-btn min-h-11 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
                 onClick={() => seekTo(currentTime + 5)}
               >
                 +5s
               </button>
               <button
-                className="glass-btn min-h-10 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
+                className="glass-btn min-h-11 rounded-full px-3 py-1.5 text-xs font-medium text-white/80"
                 onClick={() => seekTo(currentTime + 30)}
               >
                 +30s
@@ -657,7 +657,7 @@ export default function App() {
                   const next = SPEEDS[(SPEEDS.indexOf(settings.speed) + 1) % SPEEDS.length];
                   updateSettings({ speed: next });
                 }}
-                className="glass-btn min-h-10 rounded-full px-3 py-1.5 font-mono text-xs font-semibold text-accent"
+                className="glass-btn min-h-11 rounded-full px-3 py-1.5 font-mono text-xs font-semibold text-accent"
                 title="Tap to change playback speed"
               >
                 {settings.speed}×

@@ -23,6 +23,9 @@ export async function GET(req: Request): Promise<Response> {
       'R2 streaming is not configured yet. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET in Vercel env vars (see SETUP-VERCEL-R2.md).',
     );
   }
+  if (process.env.VERCEL_ENV === 'production' && !cfg.appPassword) {
+    return jsonError(503, 'APP_PASSWORD must be configured in production.');
+  }
   if (!isAuthed(req, cfg.appPassword, cfg.cookieSecret)) {
     return jsonError(401, 'Password required. Open Settings in the player and enter the app password.');
   }

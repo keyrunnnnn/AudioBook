@@ -28,6 +28,9 @@ export default function SyncReading({
 }: Props) {
   const active = activeSegmentIndex(segments, currentTime);
   const safeActive = Math.max(0, active);
+  const frozenActiveRef = useRef(safeActive);
+  if (autoScroll) frozenActiveRef.current = safeActive;
+  const windowCenter = autoScroll ? safeActive : frozenActiveRef.current;
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
 
@@ -73,8 +76,8 @@ export default function SyncReading({
     );
   }
 
-  const from = Math.max(0, safeActive - WINDOW);
-  const to = Math.min(segments.length, safeActive + WINDOW + 1);
+  const from = Math.max(0, windowCenter - WINDOW);
+  const to = Math.min(segments.length, windowCenter + WINDOW + 1);
   const visible = segments.slice(from, to);
 
   return (
