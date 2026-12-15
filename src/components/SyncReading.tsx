@@ -29,7 +29,11 @@ export default function SyncReading({
   const active = activeSegmentIndex(segments, currentTime);
   const safeActive = Math.max(0, active);
   const frozenActiveRef = useRef(safeActive);
-  if (autoScroll) frozenActiveRef.current = safeActive;
+  if (autoScroll) {
+    frozenActiveRef.current = safeActive;
+  } else {
+    frozenActiveRef.current = Math.min(frozenActiveRef.current, Math.max(0, segments.length - 1));
+  }
   const windowCenter = autoScroll ? safeActive : frozenActiveRef.current;
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
@@ -58,7 +62,7 @@ export default function SyncReading({
           {bookText?.map((chapter, ci) => (
             <section key={ci} className="mt-8">
               <h3 className="text-xl font-bold text-[#e8dcc0]">{chapter.title}</h3>
-              {chapter.paragraphs.slice(1, 200).map((p, pi) => (
+              {chapter.paragraphs.slice(0, 200).map((p, pi) => (
                 <p key={pi} className="mt-3 leading-relaxed text-[#f3efe4]/75">
                   {p}
                 </p>

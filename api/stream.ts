@@ -42,12 +42,10 @@ export async function GET(req: Request): Promise<Response> {
 
   // Cap every proxied response (see capRangeHeader): an open-ended browser
   // Range must never pull the whole book through this function.
-  const range = capRangeHeader(req.headers.get('range'));
-  const fetchHeaders: Record<string, string> = {};
-  if (range) fetchHeaders.Range = range;
+  const range = capRangeHeader(req.headers.get('range')) || 'bytes=0-1048575';
   let upstream: Response;
   try {
-    upstream = await fetch(signedUrl, { headers: fetchHeaders, signal: req.signal });
+    upstream = await fetch(signedUrl, { headers: { Range: range }, signal: req.signal });
   } catch {
     return jsonError(502, 'Could not reach R2 storage. Check the bucket/object key and try again.');
   }
@@ -73,6 +71,13 @@ export async function GET(req: Request): Promise<Response> {
 
 export async function HEAD(req: Request): Promise<Response> {
   const res = await GET(req);
-  if (res.status === 307 || !res.ok) return res;
+  if (res.status === 307) {
+    return new Response(null, {
+      status: 200,
+      headers: { 'Accept-Ranges': 'bytes', 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' },
+    });
+  }
+  await res.body?.cancel();
+  if (!res.ok) return res;
   return new Response(null, { status: res.status, headers: res.headers });
 }
